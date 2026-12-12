@@ -273,9 +273,25 @@ def generate_planet_data(star_mass, star_radius, star_temp, gas_pool, rocky_barr
     ptype = chosen_type["name"]
     
     dist_min = max(chosen_type["dist"][0], 0.0001)
-    distance_au = random.uniform(dist_min, chosen_type["dist"][1])
-    
+    dist_max = chosen_type["dist"][1]
     r_star_au = star_radius * 0.00465
+    
+    # Prevent planets from spawning inside the star
+    safe_min = r_star_au * 1.01
+    
+    if dist_max < safe_min:
+        # The star engulfs the entire normal orbital range
+        dist_min = safe_min
+        dist_max = safe_min * random.uniform(1.2, 2.5)
+    else:
+        dist_min = max(dist_min, safe_min)
+        
+    # 15% chance for an inner planet to be grazing the star's surface
+    if random.random() < 0.15 and dist_min < r_star_au * 2.0:
+        distance_au = r_star_au * random.uniform(1.01, 1.08)
+    else:
+        distance_au = random.uniform(dist_min, dist_max)
+        
     albedo = random.uniform(0.05, 0.6)
     
     if star_temp > 0 and r_star_au > 0:
