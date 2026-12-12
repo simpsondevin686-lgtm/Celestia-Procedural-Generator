@@ -339,7 +339,17 @@ def generate_planet_data(star_mass, star_radius, star_temp, gas_pool, rocky_barr
     flattening = 0.73 * (ratio ** 2)
     if flattening > 0.45: flattening = 0.45
     if flattening < 0: flattening = 0
-    semi_axes = f"[ {int(radius_km)} {int(radius_km)} {int(radius_km * (1-flattening))} ]"
+
+    h2 = 0.5 if is_gas else 0.3
+    M_SUN_KG = 1.989e30
+    AU_KM = 1.495978707e8
+    tidal_t = 1.5 * h2 * (star_mass * M_SUN_KG / mass_kg) * ((radius_km / (distance_au * AU_KM)) ** 3)
+    if tidal_t > 0.3: tidal_t = 0.3
+    if tidal_t < 0: tidal_t = 0
+    perp = 1.0 / math.sqrt(1.0 + tidal_t)
+    if tidal_t > 0.02:
+        print(f"  TIDAL STRETCH {ptype} around {star_mass:.2f} Msun at {distance_au:.4f} AU: +{tidal_t*100:.2f}%")
+    semi_axes = f"[ {int(radius_km * (1.0 + tidal_t))} {int(radius_km * perp)} {int(radius_km * (1.0 - flattening) * perp)} ]"
 
     has_atmosphere = False
     atm_height, rayleigh, mie_scale, mie_coeff = 0, "[ 0 0 0 ]", 20, 0.0001
