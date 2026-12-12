@@ -29,6 +29,22 @@ STELLAR_CLASSES = [
     {"type": "BrownDwarf", "temp": (500, 2500), "rad": (0.09, 0.15), "mass": (0.013, 0.08), "min_dist": 4.5, "class": "star", "weight": 5.0},
     {"type": "A", "temp": (7500, 10000), "rad": (1.4, 1.8), "mass": (1.4, 2.1), "min_dist": 4.5, "class": "star", "weight": 0.5},
     {"type": "RedGiant", "temp": (3000, 5000), "rad": (10.0, 100.0), "mass": (0.8, 8.0), "min_dist": 4.5, "class": "star", "weight": 0.8},
+
+    {"type": "SubgiantK", "temp": (4000, 5000), "rad": (1.5, 4.0), "mass": (0.8, 1.5), "min_dist": 4.5, "class": "star", "weight": 0.8},
+    {"type": "SubgiantG", "temp": (5000, 6000), "rad": (1.5, 5.0), "mass": (0.9, 1.5), "min_dist": 4.5, "class": "star", "weight": 0.4},
+    {"type": "OrangeGiant", "temp": (4000, 5000), "rad": (5.0, 25.0), "mass": (1.0, 3.0), "min_dist": 4.5, "class": "star", "weight": 1.5},
+    {"type": "YellowGiant", "temp": (5000, 6000), "rad": (5.0, 20.0), "mass": (1.0, 3.0), "min_dist": 4.5, "class": "star", "weight": 0.5},
+    {"type": "BrightRedGiant", "temp": (3000, 4500), "rad": (100.0, 500.0), "mass": (1.0, 5.0), "min_dist": 50.0, "class": "star", "weight": 0.5},
+    {"type": "RedSupergiant", "temp": (3000, 4500), "rad": (500.0, 1500.0), "mass": (10.0, 25.0), "min_dist": 100.0, "class": "star", "weight": 0.15},
+    {"type": "YellowSupergiant", "temp": (4000, 7000), "rad": (100.0, 500.0), "mass": (8.0, 20.0), "min_dist": 100.0, "class": "star", "weight": 0.08},
+    {"type": "RedHypergiant", "temp": (3000, 4000), "rad": (1000.0, 1700.0), "mass": (15.0, 40.0), "min_dist": 500.0, "class": "star", "weight": 0.04},
+    {"type": "YellowHypergiant", "temp": (4000, 8000), "rad": (200.0, 800.0), "mass": (20.0, 50.0), "min_dist": 500.0, "class": "star", "weight": 0.03},
+    {"type": "BlueHypergiant", "temp": (15000, 50000), "rad": (100.0, 500.0), "mass": (30.0, 100.0), "min_dist": 500.0, "class": "star", "weight": 0.03},
+    {"type": "LuminousBlueVariable", "temp": (10000, 30000), "rad": (100.0, 500.0), "mass": (30.0, 100.0), "min_dist": 500.0, "class": "star", "weight": 0.02},
+    {"type": "CarbonStar", "temp": (2500, 3500), "rad": (100.0, 500.0), "mass": (0.8, 4.0), "min_dist": 50.0, "class": "star", "weight": 0.2},
+    {"type": "STypeStar", "temp": (2000, 3500), "rad": (100.0, 500.0), "mass": (1.0, 4.0), "min_dist": 100.0, "class": "star", "weight": 0.08},
+    {"type": "TTauri", "temp": (3000, 5000), "rad": (1.0, 3.0), "mass": (0.5, 2.0), "min_dist": 20.0, "class": "star", "weight": 0.15},
+    {"type": "SubdwarfB", "temp": (20000, 40000), "rad": (0.1, 0.3), "mass": (0.45, 0.55), "min_dist": 100.0, "class": "star", "weight": 0.15},
     {"type": "WhiteDwarf", "temp": (8000, 100000), "rad": (0.008, 0.02), "mass": (0.5, 1.4), "min_dist": 100.0, "class": "star", "weight": 1.0},
     {"type": "B", "temp": (10000, 30000), "rad": (1.8, 6.6), "mass": (2.1, 16.0), "min_dist": 4.5, "class": "star", "weight": 0.1},
     {"type": "BlueSupergiant", "temp": (10000, 40000), "rad": (30.0, 500.0), "mass": (10.0, 50.0), "min_dist": 4.5, "class": "star", "weight": 0.05},
@@ -139,6 +155,15 @@ def generate_star_system():
     elif s_type == "WhiteDwarf": rot_days = random.uniform(0.1, 2)
     elif s_type == "NeutronStar": rot_days = random.uniform(0.00001, 0.01)
     elif s_type == "BrownDwarf": rot_days = random.uniform(0.1, 1)
+    elif s_type in ["SubgiantK", "SubgiantG"]: rot_days = random.uniform(30, 200)
+    elif s_type in ["OrangeGiant", "YellowGiant"]: rot_days = random.uniform(50, 300)
+    elif s_type in ["BrightRedGiant", "CarbonStar", "STypeStar"]: rot_days = random.uniform(100, 1000)
+    elif s_type == "RedSupergiant": rot_days = random.uniform(200, 2000)
+    elif s_type == "YellowSupergiant": rot_days = random.uniform(100, 1000)
+    elif s_type in ["RedHypergiant", "YellowHypergiant"]: rot_days = random.uniform(500, 5000)
+    elif s_type in ["BlueHypergiant", "LuminousBlueVariable"]: rot_days = random.uniform(10, 100)
+    elif s_type == "TTauri": rot_days = random.uniform(1, 10)
+    elif s_type == "SubdwarfB": rot_days = random.uniform(0.5, 10)
     else: rot_days = random.uniform(0.1, 10)
     
     if s_type == "NeutronStar": spectral_type_str = '"X"'
