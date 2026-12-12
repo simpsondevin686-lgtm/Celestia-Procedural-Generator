@@ -13,9 +13,24 @@ OUTPUT_DIR = "/storage/emulated/0/Android/media/space.celestia.mobilecelestia/Ce
 STC_FILE = os.path.join(OUTPUT_DIR, "procedural_stars.stc")
 SSC_FILE = os.path.join(OUTPUT_DIR, "procedural_planets.ssc")
 
-NUM_SYSTEMS = 10000 
+NUM_SYSTEMS = 15000 
 MAX_DIST_LY = 5000.0 
 SUN_RADIUS_KM = 696340.0
+
+# ==========================================
+# CLUSTER CONFIG
+# ==========================================
+SHOWCASE_CLUSTER_COUNT = 3
+FIELD_CLUSTER_COUNT = 37
+SHOWCASE_MIN_MEMBERS = 80
+SHOWCASE_MAX_MEMBERS = 120
+FIELD_MIN_MEMBERS = 15
+FIELD_MAX_MEMBERS = 60
+SHOWCASE_MIN_DIST = 100.0
+SHOWCASE_MAX_DIST = 400.0
+FIELD_MIN_DIST = 500.0
+FIELD_MAX_DIST = 3000.0
+SHOWCASE_HOT_STAR_MIN = 8
 
 # ==========================================
 # DEBUG: Force first N systems to specific star types
@@ -138,18 +153,25 @@ def get_usable_textures():
 
     return gas_pool, rocky_barren, rocky_complex, hot_rocky_pool, unknown_pool, icy_rings, dark_rings, lava
 
-def generate_star_system():
+def generate_star_system(age_factor=None, cluster_ra=None, cluster_dec=None, cluster_distance=None, forced_type=None):
     forced = None
     forced_idx = -1
-    if DEBUG_INDEX[0] < DEBUG_FORCE_FIRST_N:
+    if forced_type is None and cluster_ra is None and DEBUG_INDEX[0] < DEBUG_FORCE_FIRST_N:
         forced_idx = DEBUG_INDEX[0]
         forced = DEBUG_FORCED_TYPES[forced_idx % len(DEBUG_FORCED_TYPES)]
         DEBUG_INDEX[0] += 1
 
-    if forced:
+    if forced_type is not None:
+        stellar = next(s for s in STELLAR_CLASSES if s["type"] == forced_type)
+    elif forced:
         stellar = next(s for s in STELLAR_CLASSES if s["type"] == forced)
     else:
         weights = [s["weight"] for s in STELLAR_CLASSES]
+        if age_factor is not None:
+            weights = [w * age_factor.get(s["type"], 1.0) for w, s in zip(weights, STELLAR_CLASSES)]
+        total = sum(weights)
+        if total <= 0:
+            weights = [s["weight"] for s in STELLAR_CLASSES]
         stellar = random.choices(STELLAR_CLASSES, weights=weights, k=1)[0]
     
     s_type = stellar["type"]
@@ -170,13 +192,22 @@ def generate_star_system():
     min_d = max(4.5, stellar["min_dist"], min_dist_sirius_ly)
     max_d = max(MAX_DIST_LY, min_d + 100)
     
-    u = random.random()
-    distance_ly = min_d + (max_d - min_d) * (u ** 3)
-    if forced:
-        distance_ly = 4.45 + forced_idx * 0.0005
+    if cluster_distance is not None:
+        distance_ly = cluster_distance
+    else:
+        u = random.random()
+        distance_ly = min_d + (max_d - min_d) * (u ** 3)
+        if forced:
+            distance_ly = 4.45 + forced_idx * 0.0005
     
-    ra = random.uniform(0, 360)
-    dec = math.degrees(math.asin(random.uniform(-1, 1)))
+    if cluster_ra is not None:
+        ra = cluster_ra
+    else:
+        ra = random.uniform(0, 360)
+    if cluster_dec is not None:
+        dec = cluster_dec
+    else:
+        dec = math.degrees(math.asin(random.uniform(-1, 1)))
     
     if s_type in ["O", "B", "A", "WolfRayet", "BlueSupergiant"]: rot_days = random.uniform(1, 10)
     elif s_type in ["F", "G"]: rot_days = random.uniform(10, 30)
@@ -516,6 +547,93 @@ def generate_planet_data(star_mass, star_radius, star_temp, gas_pool, rocky_barr
     
     return {"data": planet_ssc, "dist": distance_au}
 
+AGE_FACTORS = {
+    "young": {
+        "RedGiant": 0.0, "BrightRedGiant": 0.0, "RedSupergiant": 0.0, "RedHypergiant": 0.0,
+        "OrangeGiant": 0.0, "YellowGiant": 0.0, "YellowSupergiant": 0.0, "YellowHypergiant": 0.0,
+        "WhiteDwarf": 0.0, "CarbonStar": 0.0, "STypeStar": 0.0, "SubdwarfB": 0.0,
+        "SubgiantK": 0.0, "SubgiantG": 0.0,
+    },
+    "old": {
+        "O": 0.0, "B": 0.0, "A": 0.02,
+        "RedGiant": 3.0, "BrightRedGiant": 2.5, "RedSupergiant": 0.4, "RedHypergiant": 0.2,
+        "OrangeGiant": 2.5, "YellowGiant": 1.5, "YellowSupergiant": 0.3, "YellowHypergiant": 0.1,
+        "WhiteDwarf": 1.0, "CarbonStar": 1.5, "STypeStar": 1.0,
+        "SubdwarfB": 0.5, "SubgiantK": 2.0, "SubgiantG": 1.5,
+    },
+}
+
+def galactic_plane_dec(ra_deg):
+    ra_gp = math.radians(192.86)
+    dec_gp = math.radians(27.13)
+    ra_r = math.radians(ra_deg)
+    return math.degrees(math.atan2(-math.cos(ra_r - ra_gp) * math.cos(dec_gp), math.sin(dec_gp)))
+
+def pick_cluster_member_position(cluster):
+    center_ra = math.radians(cluster["center_ra"])
+    center_dec = math.radians(cluster["center_dec"])
+    center_dist = cluster["center_distance"]
+    radius = cluster["radius_ly"]
+    cx = center_dist * math.cos(center_dec) * math.cos(center_ra)
+    cy = center_dist * math.cos(center_dec) * math.sin(center_ra)
+    cz = center_dist * math.sin(center_dec)
+    r = radius * (random.random() ** (1.0/3.0))
+    theta = random.uniform(0, 2 * math.pi)
+    phi = math.acos(random.uniform(-1, 1))
+    ox = r * math.sin(phi) * math.cos(theta)
+    oy = r * math.sin(phi) * math.sin(theta)
+    oz = r * math.cos(phi)
+    nx = cx + ox
+    ny = cy + oy
+    nz = cz + oz
+    new_dist = math.sqrt(nx*nx + ny*ny + nz*nz)
+    new_ra = math.degrees(math.atan2(ny, nx)) % 360
+    new_dec = math.degrees(math.asin(max(-1.0, min(1.0, nz / new_dist))))
+    return new_ra, new_dec, new_dist
+
+def generate_open_clusters(showcase_count, field_count):
+    clusters = []
+    for i in range(showcase_count):
+        ra = random.uniform(0, 360)
+        base_dec = galactic_plane_dec(ra)
+        dec = base_dec + random.gauss(0, 15)
+        if dec > 90: dec = 180 - dec
+        if dec < -90: dec = -180 - dec
+        dist = random.uniform(SHOWCASE_MIN_DIST, SHOWCASE_MAX_DIST)
+        members = random.randint(SHOWCASE_MIN_MEMBERS, SHOWCASE_MAX_MEMBERS)
+        radius = random.uniform(3.0, 10.0)
+        clusters.append({
+            "index": i + 1,
+            "center_ra": ra,
+            "center_dec": dec,
+            "center_distance": dist,
+            "radius_ly": radius,
+            "member_count": members,
+            "age": "young",
+            "showcase": True,
+        })
+    for i in range(field_count):
+        ra = random.uniform(0, 360)
+        base_dec = galactic_plane_dec(ra)
+        dec = base_dec + random.gauss(0, 20)
+        if dec > 90: dec = 180 - dec
+        if dec < -90: dec = -180 - dec
+        dist = random.uniform(FIELD_MIN_DIST, FIELD_MAX_DIST)
+        members = random.randint(FIELD_MIN_MEMBERS, FIELD_MAX_MEMBERS)
+        radius = random.uniform(3.0, 30.0)
+        age = "young" if random.random() < 0.5 else "old"
+        clusters.append({
+            "index": showcase_count + i + 1,
+            "center_ra": ra,
+            "center_dec": dec,
+            "center_distance": dist,
+            "radius_ly": radius,
+            "member_count": members,
+            "age": age,
+            "showcase": False,
+        })
+    return clusters
+
 def main():
     print("Scanning textures...")
     gas, rocky_barren, rocky_complex, hot_rocky, unknown, icy_rings, dark_rings, lava = get_usable_textures()
@@ -529,7 +647,42 @@ def main():
     all_systems = []
     romans = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"]
     
-    for i in range(NUM_SYSTEMS):
+    # ===== PHASE 1: CLUSTERS =====
+    clusters = generate_open_clusters(SHOWCASE_CLUSTER_COUNT, FIELD_CLUSTER_COUNT)
+    total_cluster_members = 0
+    print(f"Generating {len(clusters)} open clusters...")
+    for cluster in clusters:
+        age_factor = AGE_FACTORS.get(cluster["age"])
+        hot_remaining = SHOWCASE_HOT_STAR_MIN if cluster["showcase"] else 0
+        for m in range(cluster["member_count"]):
+            cra, cdec, cdist = pick_cluster_member_position(cluster)
+            if hot_remaining > 0:
+                forced_hot = random.choice(["O", "B", "A"])
+                star_data, star_mass, star_radius, star_temp, distance_ly = generate_star_system(
+                    age_factor=age_factor, cluster_ra=cra, cluster_dec=cdec, cluster_distance=cdist, forced_type=forced_hot)
+                hot_remaining -= 1
+            else:
+                star_data, star_mass, star_radius, star_temp, distance_ly = generate_star_system(
+                    age_factor=age_factor, cluster_ra=cra, cluster_dec=cdec, cluster_distance=cdist)
+            system_planets = []
+            for p in range(random.randint(2, 9)):
+                p_data = generate_planet_data(star_mass, star_radius, star_temp, gas, rocky_barren, rocky_complex, hot_rocky, unknown, icy_rings, dark_rings, lava)
+                if p_data: system_planets.append(p_data)
+            system_planets.sort(key=lambda x: x["dist"])
+            all_systems.append({
+                "distance": distance_ly,
+                "star_data": star_data,
+                "planets": system_planets,
+                "cluster_index": cluster["index"],
+                "member_index": m + 1,
+            })
+            total_cluster_members += 1
+    print(f"  Generated {total_cluster_members} cluster members across {len(clusters)} clusters.")
+    
+    # ===== PHASE 2: FIELD STARS =====
+    field_star_target = max(0, NUM_SYSTEMS - total_cluster_members)
+    print(f"Generating {field_star_target} field stars...")
+    for i in range(field_star_target):
         if i > 0 and i % 1000 == 0: print(f"Generated {i} systems...")
         
         star_data, star_mass, star_radius, star_temp, distance_ly = generate_star_system()
@@ -554,8 +707,13 @@ def main():
     stc_content = []
     ssc_content = []
     
+    field_counter = 0
     for index, system in enumerate(all_systems):
-        star_name = f"FKE-{10001 + index}"
+        if system.get("cluster_index") is not None:
+            star_name = f"FKE-OPEN-{system['cluster_index']:02d}-{system['member_index']:03d}"
+        else:
+            star_name = f"FKE-{10001 + field_counter}"
+            field_counter += 1
         
         final_star_data = system["star_data"].replace('"TEMP_STAR"', f'"{star_name}"')
         stc_content.append(final_star_data)
@@ -572,6 +730,9 @@ def main():
         with open(STC_FILE, "w") as f: f.write("".join(stc_content))
         with open(SSC_FILE, "w") as f: f.write("".join(ssc_content))
         print("Success! Generation Complete.")
+        print(f"  Total systems: {len(all_systems)}")
+        print(f"  Cluster members: {total_cluster_members}")
+        print(f"  Field stars: {field_counter}")
     except Exception as e: print(f"Error writing files: {e}")
 
 if __name__ == "__main__":
