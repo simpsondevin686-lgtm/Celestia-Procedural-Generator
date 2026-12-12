@@ -166,8 +166,28 @@ def generate_star_system():
     elif s_type == "SubdwarfB": rot_days = random.uniform(0.5, 10)
     else: rot_days = random.uniform(0.1, 10)
     
+    SPECTRAL_MAP = {
+        "RedGiant": "M3III",
+        "BlueSupergiant": "B8Ia",
+        "SubgiantK": "K3IV",
+        "SubgiantG": "G5IV",
+        "OrangeGiant": "K3III",
+        "YellowGiant": "G5III",
+        "BrightRedGiant": "M2II",
+        "RedSupergiant": "M1Ia",
+        "YellowSupergiant": "G5I",
+        "RedHypergiant": "M4Ia",
+        "YellowHypergiant": "F8Ia",
+        "BlueHypergiant": "B2Ia",
+        "LuminousBlueVariable": "B1Ia",
+        "CarbonStar": "C4",
+        "STypeStar": "S4",
+        "TTauri": "K7IV",
+        "SubdwarfB": "B6VI",
+    }
     if s_type == "NeutronStar": spectral_type_str = '"X"'
     elif s_type in ["O", "B", "A", "F", "G", "K", "M"]: spectral_type_str = f'"{s_type}V"'
+    elif s_type in SPECTRAL_MAP: spectral_type_str = f'"{SPECTRAL_MAP[s_type]}"'
     else: spectral_type_str = f'"{s_type}"'
         
     radius_km = radius * SUN_RADIUS_KM
