@@ -21,7 +21,7 @@ SUN_RADIUS_KM = 696340.0
 # DEBUG: Force first N systems to specific star types
 # Set to 0 to disable and restore realism
 # ==========================================
-DEBUG_FORCE_FIRST_N = 50
+DEBUG_FORCE_FIRST_N = 0
 DEBUG_FORCED_TYPES = [
     "RedGiant", "BlueSupergiant",
     "SubgiantK", "SubgiantG",
