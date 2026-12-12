@@ -17,6 +17,23 @@ NUM_SYSTEMS = 10000
 MAX_DIST_LY = 5000.0 
 SUN_RADIUS_KM = 696340.0
 
+# ==========================================
+# DEBUG: Force first N systems to specific star types
+# Set to 0 to disable and restore realism
+# ==========================================
+DEBUG_FORCE_FIRST_N = 50
+DEBUG_FORCED_TYPES = [
+    "RedGiant", "BlueSupergiant",
+    "SubgiantK", "SubgiantG",
+    "OrangeGiant", "YellowGiant",
+    "BrightRedGiant",
+    "RedSupergiant", "YellowSupergiant",
+    "RedHypergiant", "YellowHypergiant", "BlueHypergiant", "LuminousBlueVariable",
+    "CarbonStar", "STypeStar",
+    "TTauri", "SubdwarfB",
+]
+DEBUG_INDEX = [0]
+
 # Added "star" to prevent planets from getting star textures
 BLACKLIST = ["sun", "star", "mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto", "moon", "luna", "titan", "europa", "io", "ganymede", "callisto", "triton", "charon", "phobos", "deimos", "ceres", "eris", "haumea", "makemake", "vesta", "pallas", "hygiea"]
 
@@ -122,8 +139,18 @@ def get_usable_textures():
     return gas_pool, rocky_barren, rocky_complex, hot_rocky_pool, unknown_pool, icy_rings, dark_rings, lava
 
 def generate_star_system():
-    weights = [s["weight"] for s in STELLAR_CLASSES]
-    stellar = random.choices(STELLAR_CLASSES, weights=weights, k=1)[0]
+    forced = None
+    forced_idx = -1
+    if DEBUG_INDEX[0] < DEBUG_FORCE_FIRST_N:
+        forced_idx = DEBUG_INDEX[0]
+        forced = DEBUG_FORCED_TYPES[forced_idx % len(DEBUG_FORCED_TYPES)]
+        DEBUG_INDEX[0] += 1
+
+    if forced:
+        stellar = next(s for s in STELLAR_CLASSES if s["type"] == forced)
+    else:
+        weights = [s["weight"] for s in STELLAR_CLASSES]
+        stellar = random.choices(STELLAR_CLASSES, weights=weights, k=1)[0]
     
     s_type = stellar["type"]
     s_class = stellar["class"]
@@ -145,6 +172,8 @@ def generate_star_system():
     
     u = random.random()
     distance_ly = min_d + (max_d - min_d) * (u ** 3)
+    if forced:
+        distance_ly = 4.45 + forced_idx * 0.0005
     
     ra = random.uniform(0, 360)
     dec = math.degrees(math.asin(random.uniform(-1, 1)))
