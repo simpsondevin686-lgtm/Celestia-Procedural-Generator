@@ -101,7 +101,22 @@ PLANET_TYPES = [
     {"name": "Ultra-Hot Jupiter","chance": 3,  "dist": (0.01, 0.1),  "is_gas": True},
     {"name": "Hot Jupiter",      "chance": 6,  "dist": (0.1, 0.8),   "is_gas": True},
     {"name": "Warm Gas Giant",   "chance": 5,  "dist": (0.8, 5.0),   "is_gas": True},
-    {"name": "Cold Gas Giant",   "chance": 5,  "dist": (5.0, 30.0),  "is_gas": True}
+    {"name": "Cold Gas Giant",   "chance": 5,  "dist": (5.0, 30.0),  "is_gas": True},
+    {"name": "Iron Planet",      "chance": 5,  "dist": (0.05, 0.5),  "is_gas": False},
+    {"name": "Desert World",     "chance": 6,  "dist": (0.7, 2.0),   "is_gas": False},
+    {"name": "Tundra World",     "chance": 6,  "dist": (2.0, 8.0),   "is_gas": False},
+    {"name": "Savannah World",   "chance": 4,  "dist": (0.8, 1.5),   "is_gas": False},
+    {"name": "Jungle World",     "chance": 4,  "dist": (0.7, 1.4),   "is_gas": False},
+    {"name": "Carbon Planet",    "chance": 3,  "dist": (0.3, 3.0),   "is_gas": False},
+    {"name": "Methane World",    "chance": 4,  "dist": (5.0, 30.0),  "is_gas": False},
+    {"name": "Steam World",      "chance": 3,  "dist": (0.6, 1.5),   "is_gas": False},
+    {"name": "Hycean World",     "chance": 3,  "dist": (0.7, 1.8),   "is_gas": False},
+    {"name": "Eyeball World",    "chance": 3,  "dist": (0.05, 0.3),  "is_gas": False},
+    {"name": "Hot Neptune",      "chance": 4,  "dist": (0.1, 1.0),   "is_gas": True},
+    {"name": "Puffy Planet",     "chance": 3,  "dist": (0.05, 0.5),  "is_gas": True},
+    {"name": "Super-Puff",       "chance": 2,  "dist": (0.05, 0.3),  "is_gas": True},
+    {"name": "Ammonia World",    "chance": 4,  "dist": (10.0, 40.0), "is_gas": True},
+    {"name": "Chthonian Gas Giant","chance": 3,  "dist": (0.02, 0.1),  "is_gas": True}
 ]
 
 def get_usable_textures():
@@ -414,6 +429,16 @@ def generate_planet_data(star_mass, star_radius, star_temp, gas_pool, rocky_barr
             mass_earth = random.uniform(5, 20); radius_earth = random.uniform(2.0, 4.0); primary_pool = gas_pool if gas_pool else rocky_complex
         elif ptype == "Ice Giant":
             mass_earth = random.uniform(10, 50); radius_earth = random.uniform(3.5, 6.0); primary_pool = gas_pool
+        elif ptype == "Hot Neptune":
+            mass_earth = random.uniform(5, 25); radius_earth = random.uniform(3.0, 5.0); primary_pool = gas_pool
+        elif ptype == "Puffy Planet":
+            mass_earth = random.uniform(20, 50); radius_earth = random.uniform(12.0, 18.0); primary_pool = gas_pool
+        elif ptype == "Super-Puff":
+            mass_earth = random.uniform(5, 20); radius_earth = random.uniform(15.0, 25.0); primary_pool = gas_pool
+        elif ptype == "Ammonia World":
+            mass_earth = random.uniform(30, 200); radius_earth = random.uniform(8.0, 12.0); primary_pool = gas_pool
+        elif ptype == "Chthonian Gas Giant":
+            mass_earth = random.uniform(10, 50); radius_earth = random.uniform(3.0, 5.0); primary_pool = hot_rocky_pool if hot_rocky_pool else gas_pool
         else: 
             mass_earth = random.uniform(50, 400); radius_earth = random.uniform(8.0, 12.0); primary_pool = gas_pool
         radius_km = radius_earth * 6371
@@ -430,6 +455,26 @@ def generate_planet_data(star_mass, star_radius, star_temp, gas_pool, rocky_barr
             mass_earth = random.uniform(1.0, 5.0); radius_earth = random.uniform(1.0, 1.6); primary_pool = rocky_complex
         elif ptype == "Super-Earth":
             mass_earth = random.uniform(2.0, 10.0); radius_earth = random.uniform(1.2, 2.0); primary_pool = rocky_complex
+        elif ptype == "Iron Planet":
+            mass_earth = random.uniform(2.0, 8.0); radius_earth = random.uniform(0.5, 0.9); primary_pool = hot_rocky_pool if hot_rocky_pool else rocky_barren
+        elif ptype == "Desert World":
+            mass_earth = random.uniform(0.5, 1.5); radius_earth = random.uniform(0.7, 1.2); primary_pool = hot_rocky_pool if hot_rocky_pool else rocky_barren
+        elif ptype == "Tundra World":
+            mass_earth = random.uniform(0.3, 2.0); radius_earth = random.uniform(0.6, 1.3); primary_pool = rocky_barren
+        elif ptype == "Savannah World":
+            mass_earth = random.uniform(0.5, 2.0); radius_earth = random.uniform(0.7, 1.2); primary_pool = rocky_complex
+        elif ptype == "Jungle World":
+            mass_earth = random.uniform(0.8, 3.0); radius_earth = random.uniform(0.9, 1.5); primary_pool = rocky_complex
+        elif ptype == "Carbon Planet":
+            mass_earth = random.uniform(1.0, 5.0); radius_earth = random.uniform(0.9, 1.5); primary_pool = rocky_barren
+        elif ptype == "Methane World":
+            mass_earth = random.uniform(0.1, 1.5); radius_earth = random.uniform(0.4, 1.0); primary_pool = rocky_barren
+        elif ptype == "Steam World":
+            mass_earth = random.uniform(1.0, 4.0); radius_earth = random.uniform(1.0, 1.7); primary_pool = rocky_complex
+        elif ptype == "Hycean World":
+            mass_earth = random.uniform(1.0, 10.0); radius_earth = random.uniform(1.2, 2.2); primary_pool = rocky_complex
+        elif ptype == "Eyeball World":
+            mass_earth = random.uniform(0.5, 5.0); radius_earth = random.uniform(0.8, 1.8); primary_pool = hot_rocky_pool if hot_rocky_pool else rocky_barren
         else: 
             mass_earth = random.uniform(0.1, 2.0); radius_earth = random.uniform(0.5, 1.2); primary_pool = rocky_complex if mass_earth > 0.8 else rocky_barren
         radius_km = radius_earth * 6371
@@ -525,7 +570,7 @@ def generate_planet_data(star_mass, star_radius, star_temp, gas_pool, rocky_barr
     if has_atmosphere:
         planet_ssc += f'    \n    Atmosphere\n    {{\n        Height {int(atm_height)}\n        Mie {mie_coeff:.6f}\n        MieScaleHeight {mie_scale}\n        MieHGAnisotropy 0.15\n        Rayleigh {rayleigh}\n    }}\n'
 
-    planet_ssc += f'    \n    UniformRotation\n    {{\n        Period {rotation_hours:.2f}\n        Inclination {random.uniform(-20, 20):.2f}\n    }}\n    \n    GeomAlbedo {albedo:.3f}\n    BondAlbedo {random.uniform(0.05, 0.6):.3f}\n'
+    planet_ssc += f'    \n    UniformRotation\n    {{\n        Period {rotation_hours:.2f}\n        Inclination {random.uniform(-60, 60):.2f}\n    }}\n    \n    GeomAlbedo {albedo:.3f}\n    BondAlbedo {random.uniform(0.05, 0.6):.3f}\n'
 
     if has_rings:
         if t_eq_f < 32:
