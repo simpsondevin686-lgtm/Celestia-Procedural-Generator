@@ -388,9 +388,51 @@ def format_ssc_string(p):
 MAX_BINARY_SMA_AU = 1.5 * LY_TO_AU
 RESONANT_RATIOS = [2.0/1.0, 3.0/2.0, 5.0/3.0, 4.0/3.0, 5.0/4.0]
 
+STAR_ROTATION_ZONES_HOURS = {
+    ("O", "V"): (48.0, 360.0),
+    ("B", "V"): (24.0, 240.0),
+    ("A", "V"): (12.0, 120.0),
+    ("F", "V"): (48.0, 360.0),
+    ("G", "V"): (360.0, 840.0),
+    ("K", "V"): (480.0, 1200.0),
+    ("M", "V"): (720.0, 1920.0),
+    ("O", "GIANT"): (120.0, 720.0),
+    ("B", "GIANT"): (120.0, 720.0),
+    ("A", "GIANT"): (240.0, 1440.0),
+    ("F", "GIANT"): (360.0, 2400.0),
+    ("G", "GIANT"): (720.0, 4800.0),
+    ("K", "GIANT"): (960.0, 9600.0),
+    ("M", "GIANT"): (1200.0, 14400.0),
+    "Magnetar":   (0.0005, 0.01),
+    "Pulsar":     (0.00005, 0.01),
+    "Neutron":    (0.0001, 0.01),
+    "BlackDwarf": (24.0, 240.0),
+    "DA":         (6.0, 120.0),
+    "BlackHole":  (24.0, 240.0),
+}
+
+def star_rotation_hours(spec_str):
+    if spec_str in STAR_ROTATION_ZONES_HOURS:
+        lo, hi = STAR_ROTATION_ZONES_HOURS[spec_str]
+        return random.uniform(lo, hi)
+    letter = spec_str[0] if spec_str else "G"
+    if spec_str.endswith("V"):
+        lum = "V"
+    elif spec_str.endswith("Ia+") or spec_str.endswith("Ia") or spec_str.endswith("III") or spec_str.endswith("I"):
+        lum = "GIANT"
+    else:
+        lum = "V"
+    key = (letter, lum)
+    if key in STAR_ROTATION_ZONES_HOURS:
+        lo, hi = STAR_ROTATION_ZONES_HOURS[key]
+        return random.uniform(lo, hi)
+    lo, hi = STAR_ROTATION_ZONES_HOURS[("G", "V")]
+    return random.uniform(lo, hi)
+
+
 def write_stc_star(stc, star_name, long_name, parent_bary, ra_s, rb_s, sa, mga, ta, mesh_file, orbit_data, is_single, ra, dec, dist_ly):
     mesh_str = f'    Mesh "{mesh_file}"\n' if mesh_file else ''
-    rot_days = random.uniform(0.00001, 0.001) if sa in ["Magnetar", "Pulsar"] else random.uniform(0.5, 30.0)
+    rot_period = star_rotation_hours(sa)
     stc.write(f'"{star_name}:{long_name}"\n{{\n')
     if is_single:
         stc.write(f'    RA {ra:.8f}\n    Dec {dec:.8f}\n    Distance {dist_ly:.4f}\n')
@@ -399,7 +441,7 @@ def write_stc_star(stc, star_name, long_name, parent_bary, ra_s, rb_s, sa, mga, 
     stc.write(f'{mesh_str}    Radius<rS> {ra_s:.3f}\n    SpectralType "{sa}"\n    AbsMag {mga:.3f}\n    Temperature {int(ta)}\n')
     if not is_single and orbit_data:
         stc.write(f'    EllipticalOrbit {{\n        Period {orbit_data["p"]:.6f}\n        SemiMajorAxis {orbit_data["sma"]:.6f}\n        Eccentricity {orbit_data["ecc"]:.4f}\n        Inclination {orbit_data["inc"]:.4f}\n        AscendingNode {orbit_data["asc"]:.4f}\n        ArgOfPericenter {orbit_data["arg"]:.4f}\n        MeanAnomaly {orbit_data["mean"]:.4f}\n    }}\n')
-    stc.write(f'    UniformRotation {{\n        Period {rot_days:.5f}\n    }}\n}}\n\n')
+    stc.write(f'    UniformRotation {{\n        Period {rot_period:.5f}\n    }}\n}}\n\n')
 
 def sample_bary_sma(m_total, min_sma_au=0.05):
     raw_sma = math.exp(random.uniform(math.log(min_sma_au), math.log(MAX_BINARY_SMA_AU)))
