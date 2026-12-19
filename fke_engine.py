@@ -102,7 +102,7 @@ def calc_star(mass, star_seed):
         lum = math.pow(mass, 3.5) * random.uniform(1000.0, 5000.0)
         temp = random.uniform(3000.0, 4200.0) if random.random() < 0.70 else random.uniform(25000.0, 45000.0)
         spec_str = ("M" if temp < 5000 else "O") + f"{random.randint(0,9)}Ia+"
-        return rad, lum, temp, spec_str, 4.83 - 2.5 * math.log10(max(lum, 1e-10)), "extremelybumpy.cmod"
+        return rad, lum, temp, spec_str, 4.83 - 2.5 * math.log10(max(lum, 1e-10)), ""
 
     if star_seed < 0.004: return (3.0 * mass) / 696340.0, 1e-10, 0, "BlackHole", 20.0, ""
     elif star_seed < 0.010: return 10.0 / 696340.0, 0.0001, 2000000, "Magnetar", 18.0, ""
@@ -140,10 +140,6 @@ def calc_star(mass, star_seed):
         spec_str = ("O" if temp > 30000 else "B") + f"{random.randint(0,9)}" + ("Ia" if rad > 150 else ("I" if rad > 50 else "III"))
 
     mesh_name = ""
-    if rad >= 800.0: mesh_name = "extremelybumpy.cmod"
-    elif rad >= 250.0: mesh_name = "verybumpy.cmod"
-    elif rad >= 70.0: mesh_name = "slightlybumpy.cmod"
-    elif rad >= 15.0: mesh_name = "barelybumpy.cmod"
 
     return rad, lum, temp, spec_str, 4.83 - 2.5 * math.log10(max(lum, 1e-10)), mesh_name
 
