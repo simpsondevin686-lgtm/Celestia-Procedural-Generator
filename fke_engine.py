@@ -104,10 +104,10 @@ def calc_star(mass, star_seed):
         spec_str = ("M" if temp < 5000 else "O") + f"{random.randint(0,9)}Ia+"
         return rad, lum, temp, spec_str, 4.83 - 2.5 * math.log10(max(lum, 1e-10)), ""
 
-    if star_seed < 0.004: return (3.0 * mass) / 696340.0, 1e-10, 0, "BlackHole", 20.0, ""
-    elif star_seed < 0.010: return 10.0 / 696340.0, 0.0001, 2000000, "Magnetar", 18.0, ""
-    elif star_seed < 0.020: return 10.0 / 696340.0, 0.0001, 1000000, "Pulsar", 15.0, ""
-    elif star_seed < 0.030: return 12.0 / 696340.0, 0.0001, 800000, "Neutron", 15.0, ""
+    if star_seed < 0.004: return (3.0 * mass) / 696340.0, 1e-10, 0, "X", 20.0, ""
+    elif star_seed < 0.010: return 10.0 / 696340.0, 0.0001, 2000000, "Q", 18.0, ""
+    elif star_seed < 0.020: return 10.0 / 696340.0, 0.0001, 1000000, "Q", 15.0, ""
+    elif star_seed < 0.030: return 12.0 / 696340.0, 0.0001, 800000, "Q", 15.0, ""
     elif star_seed < 0.040: return 0.01 * math.pow(mass, -1/3), 1e-12, random.uniform(5, 100), "BlackDwarf", 30.0, ""
     elif star_seed < 0.100:
         lum = random.uniform(0.0001, 0.01)
@@ -399,12 +399,10 @@ STAR_ROTATION_ZONES_HOURS = {
     ("G", "GIANT"): (720.0, 4800.0),
     ("K", "GIANT"): (960.0, 9600.0),
     ("M", "GIANT"): (1200.0, 14400.0),
-    "Magnetar":   (0.0005, 0.01),
-    "Pulsar":     (0.00005, 0.01),
-    "Neutron":    (0.0001, 0.01),
+    "Q":          (0.00005, 0.01),
     "BlackDwarf": (24.0, 240.0),
     "DA":         (6.0, 120.0),
-    "BlackHole":  (24.0, 240.0),
+    "X":          (24.0, 240.0),
 }
 
 def star_rotation_hours(spec_str):
@@ -434,7 +432,11 @@ def write_stc_star(stc, star_name, long_name, parent_bary, ra_s, rb_s, sa, mga, 
         stc.write(f'    RA {ra:.8f}\n    Dec {dec:.8f}\n    Distance {dist_ly:.4f}\n')
     else:
         stc.write(f'    OrbitBarycenter "{parent_bary}"\n')
-    stc.write(f'{mesh_str}    Radius<rS> {ra_s:.3f}\n    SpectralType "{sa}"\n    AbsMag {mga:.3f}\n    Temperature {int(ta)}\n')
+    if ra_s < 0.001:
+        _rad_line = f'Radius<km> {ra_s * 696340.0:.3f}'
+    else:
+        _rad_line = f'Radius<rS> {ra_s:.3f}'
+    stc.write(f'{mesh_str}    {_rad_line}\n    SpectralType "{sa}"\n    AbsMag {mga:.3f}\n    Temperature {int(ta)}\n')
     if not is_single and orbit_data:
         stc.write(f'    EllipticalOrbit {{\n        Period {orbit_data["p"]:.6f}\n        SemiMajorAxis {orbit_data["sma"]:.6f}\n        Eccentricity {orbit_data["ecc"]:.4f}\n        Inclination {orbit_data["inc"]:.4f}\n        AscendingNode {orbit_data["asc"]:.4f}\n        ArgOfPericenter {orbit_data["arg"]:.4f}\n        MeanAnomaly {orbit_data["mean"]:.4f}\n    }}\n')
     stc.write(f'    UniformRotation {{\n        Period {rot_period:.5f}\n    }}\n}}\n\n')
