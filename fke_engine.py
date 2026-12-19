@@ -23,6 +23,7 @@ def find_celestia_dir(target_folder):
         if os.path.exists(alt): return alt
         c_dir = os.path.dirname(c_dir)
     paths = [
+        f"/storage/emulated/0/CelestiaResources26.8.1/CelestiaResources/{target_folder}",
         f"/storage/emulated/0/Android/media/space.celestia.mobilecelestia/CelestiaResources1.9.18/CelestiaResources/{target_folder}", 
         f"/storage/emulated/0/Android/media/space.celestia.mobilecelestia/CelestiaResources/{target_folder}", 
         f"/storage/emulated/0/Android/data/space.celestia.mobilecelestia/files/{target_folder}"
@@ -462,7 +463,7 @@ with open(stc_path, "w") as stc, open(ssc_path, "w") as ssc:
             per = math.sqrt(binary_sma_au**3 / (s0["m"] + s1["m"]))
             inc, asc, arg, mean = random.uniform(0, 180), random.uniform(0,360), random.uniform(0,360), random.uniform(0,360)
             o0 = {"p": per, "sma": binary_sma_au * (s1["m"] / (s0["m"] + s1["m"])), "ecc": binary_ecc, "inc": inc, "asc": asc, "arg": arg, "mean": mean}
-            o1 = {"p": per, "sma": binary_sma_au * (s0["m"] / (s0["m"] + s1["m"])), "ecc": binary_ecc, "inc": inc, "asc": asc, "arg": (arg + 180)%360, "mean": (mean + 180)%360}
+            o1 = {"p": per, "sma": binary_sma_au * (s0["m"] / (s0["m"] + s1["m"])), "ecc": binary_ecc, "inc": inc, "asc": asc, "arg": (arg + 180)%360, "mean": mean}
             write_stc_star(stc, f"{sk} A", f"{sp} A", sb, s0["r"], 0, s0["sa"], s0["mg"], s0["t"], s0["mesh"], o0, False, ra, dec, dist)
             write_stc_star(stc, f"{sk} B", f"{sp} B", sb, s1["r"], 0, s1["sa"], s1["mg"], s1["t"], s1["mesh"], o1, False, ra, dec, dist)
             
