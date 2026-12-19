@@ -104,12 +104,12 @@ def calc_star(mass, star_seed):
         spec_str = ("M" if temp < 5000 else "O") + f"{random.randint(0,9)}Ia+"
         return rad, lum, temp, spec_str, 4.83 - 2.5 * math.log10(max(lum, 1e-10)), "extremelybumpy.cmod"
 
-    if star_seed < 0.002: return (3.0 * mass) / 696340.0, 1e-10, 0, "BlackHole", 20.0, ""
-    elif star_seed < 0.005: return 10.0 / 696340.0, 0.0001, 2000000, "Magnetar", 18.0, ""
-    elif star_seed < 0.010: return 10.0 / 696340.0, 0.0001, 1000000, "Pulsar", 15.0, ""
-    elif star_seed < 0.015: return 12.0 / 696340.0, 0.0001, 800000, "Neutron", 15.0, ""
-    elif star_seed < 0.020: return 0.01 * math.pow(mass, -1/3), 1e-12, random.uniform(5, 100), "BlackDwarf", 30.0, ""
-    elif star_seed < 0.050:
+    if star_seed < 0.004: return (3.0 * mass) / 696340.0, 1e-10, 0, "BlackHole", 20.0, ""
+    elif star_seed < 0.010: return 10.0 / 696340.0, 0.0001, 2000000, "Magnetar", 18.0, ""
+    elif star_seed < 0.020: return 10.0 / 696340.0, 0.0001, 1000000, "Pulsar", 15.0, ""
+    elif star_seed < 0.030: return 12.0 / 696340.0, 0.0001, 800000, "Neutron", 15.0, ""
+    elif star_seed < 0.040: return 0.01 * math.pow(mass, -1/3), 1e-12, random.uniform(5, 100), "BlackDwarf", 30.0, ""
+    elif star_seed < 0.100:
         lum = random.uniform(0.0001, 0.01)
         return 0.01 * math.pow(mass, -1/3), lum, random.uniform(8000, 40000), "DA", 4.83 - 2.5 * math.log10(max(lum, 1e-10)), ""
 
@@ -128,12 +128,12 @@ def calc_star(mass, star_seed):
     is_blue = (temp >= 10000.0 or spec in ["O", "B"])
     is_red = (temp <= 5000.0 or spec in ["K", "M"])
 
-    if is_red and mass > 0.8 and random.random() < 0.08:
+    if is_red and mass > 0.6 and random.random() < 0.15:
         rad *= random.uniform(10.0, 800.0)
         lum *= random.uniform(50.0, 40000.0)
         temp = 5778 * math.pow(lum / math.pow(rad, 2), 0.25)
         spec_str = ("M" if temp < 3700 else "K") + f"{random.randint(0,9)}" + ("Ia" if rad > 500 else ("I" if rad > 100 else "III"))
-    elif is_blue and mass > 8.0 and random.random() < 0.15:
+    elif is_blue and mass > 8.0 and random.random() < 0.25:
         rad *= random.uniform(5.0, 200.0)
         lum *= random.uniform(100.0, 50000.0)
         temp = 5778 * math.pow(lum / math.pow(rad, 2), 0.25)
@@ -500,8 +500,9 @@ with open(stc_path, "w") as stc, open(ssc_path, "w") as ssc:
             star_bodies.append({"name": "A", "m": s0["m"], "lu": s0["lu"], "t": s0["t"], "r": s0["r"], "sa": s0["sa"], "a_crit": 99999.0})
         elif n_stars == 2:
             s0, s1 = stars[0], stars[1]
-            binary_sma_au = sample_bary_sma(s0["m"] + s1["m"])
             binary_ecc = random.uniform(0.05, 0.4)
+            _min_sep_au = (s0["r"] + s1["r"]) * RSUN_TO_AU * 1.2 / max(1.0 - binary_ecc, 0.5)
+            binary_sma_au = sample_bary_sma(s0["m"] + s1["m"], min_sma_au=_min_sep_au)
             per = math.sqrt(binary_sma_au**3 / (s0["m"] + s1["m"]))
             inc, asc, arg, mean = random.uniform(0, 180), random.uniform(0,360), random.uniform(0,360), random.uniform(0,360)
             o0 = {"p": per, "sma": binary_sma_au * (s1["m"] / (s0["m"] + s1["m"])), "ecc": binary_ecc, "inc": inc, "asc": asc, "arg": arg, "mean": mean}
