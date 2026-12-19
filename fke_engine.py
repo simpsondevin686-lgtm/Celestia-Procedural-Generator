@@ -519,8 +519,8 @@ with open(stc_path, "w") as stc, open(ssc_path, "w") as ssc:
             write_stc_star(stc, f"{sk} A", f"{sp} A", "", s0["r"], 0, s0["sa"], s0["mg"], s0["t"], s0["mesh"], None, True, ra, dec, dist)
             star_bodies.append({"name": "A", "m": s0["m"], "lu": s0["lu"], "t": s0["t"], "r": s0["r"], "sa": s0["sa"], "a_crit": 15.0})
 
-            target_planets = random.randint(4, 16) if is_first_system else random.randint(2, 22)
         for s_host in star_bodies:
+            target_planets = random.randint(4, 16) if is_first_system else random.randint(2, 22)
             h, lm, lt, lr, a_crit = s_host["name"], s_host["m"], s_host["t"], s_host["r"], s_host["a_crit"]
             sf = math.sqrt(max(0.1, lm))
             gas_giant_mult = math.pow(10, fe_h)
