@@ -519,54 +519,57 @@ with open(stc_path, "w") as stc, open(ssc_path, "w") as ssc:
             write_stc_star(stc, f"{sk} A", f"{sp} A", "", s0["r"], 0, s0["sa"], s0["mg"], s0["t"], s0["mesh"], None, True, ra, dec, dist)
             star_bodies.append({"name": "A", "m": s0["m"], "lu": s0["lu"], "t": s0["t"], "r": s0["r"], "sa": s0["sa"], "a_crit": 15.0})
 
-        target_planets = random.randint(4, 16) if is_first_system else random.randint(2, 22)
-        s_host = random.choice(star_bodies)
-        h, lm, lt, lr, a_crit = s_host["name"], s_host["m"], s_host["t"], s_host["r"], s_host["a_crit"]
-        sf = math.sqrt(max(0.1, lm))
-        gas_giant_mult = math.pow(10, fe_h)
-        is_young_system = ("O" in s_host["sa"] or "B" in s_host["sa"] or s_host["m"] > 8.0)
+            target_planets = random.randint(4, 16) if is_first_system else random.randint(2, 22)
+        for s_host in star_bodies:
+            h, lm, lt, lr, a_crit = s_host["name"], s_host["m"], s_host["t"], s_host["r"], s_host["a_crit"]
+            sf = math.sqrt(max(0.1, lm))
+            gas_giant_mult = math.pow(10, fe_h)
+            is_young_system = ("O" in s_host["sa"] or "B" in s_host["sa"] or s_host["m"] > 8.0)
 
-        star_hill_bound_au = min(a_crit, 100000.0 * math.pow(lm / 1.0, 1.0/3.0))
+            star_hill_bound_au = min(a_crit, 100000.0 * math.pow(lm / 1.0, 1.0/3.0))
 
-        current_sma_au = max(lr * RSUN_TO_AU * 2.0, 0.05 * sf)
-        for p_i in range(target_planets):
-            if current_sma_au >= star_hill_bound_au: break
-            
-            res_ratio = random.choice(RESONANT_RATIOS)
-            next_sma_au = current_sma_au * math.pow(res_ratio, 2.0/3.0) * random.uniform(0.96, 1.04)
-            if next_sma_au >= star_hill_bound_au: break
-            
-            sma = next_sma_au
-            current_sma_au = sma
-            r = random.random()
-            semiaxes_data, use_mesh_flag, is_e = None, False, False
-            
-            if sma > 50.0:
-                if r < 0.15: c, pc, m = "gas_giant", "planet", random.uniform(100.0, 1500.0)
-                elif r < 0.35: c, pc, m = "ice_giant", "planet", random.uniform(10.0, 40.0)
-                elif r < 0.70: c, pc, m = "dwarf_planet", "planet", random.uniform(0.001, 0.5)
-                elif r < 0.90: c, pc, m = "stretched_dwarf", "planet", random.uniform(0.0005, 0.1)
-                else: c, pc, m = "minor", "asteroid", random.uniform(1e-6, 0.01)
-            else:
-                if r < (0.08 * gas_giant_mult) and not is_young_system: c, pc, m = "gas_giant", "planet", random.uniform(300.0, 3000.0)
-                elif r < 0.25: c, pc, m = "rocky", "planet", random.uniform(0.1, 3.0)
-                elif r < 0.45: c, pc, m = "super_earth", "planet", random.uniform(2.0, 10.0)
-                elif r < 0.65: c, pc, m = "mini_neptune", "planet", random.uniform(5.0, 15.0)
-                elif r < 0.85: c, pc, m = "ice_giant", "planet", random.uniform(10.0, 50.0)
-                else: c, pc, m = "ice_planet", "planet", random.uniform(0.1, 5.0)
+            current_sma_au = max(lr * RSUN_TO_AU * 2.0, 0.05 * sf)
+            for p_i in range(target_planets):
+                if current_sma_au >= star_hill_bound_au: break
+                
+                res_ratio = random.choice(RESONANT_RATIOS)
+                next_sma_au = current_sma_au * math.pow(res_ratio, 2.0/3.0) * random.uniform(0.96, 1.04)
+                if next_sma_au >= star_hill_bound_au: break
+                
+                sma = next_sma_au
+                current_sma_au = sma
+                r = random.random()
+                semiaxes_data, use_mesh_flag, is_e = None, False, False
+                
+                if sma > 50.0:
+                    if r < 0.15: c, pc, m = "gas_giant", "planet", random.uniform(100.0, 1500.0)
+                    elif r < 0.35: c, pc, m = "ice_giant", "planet", random.uniform(10.0, 40.0)
+                    elif r < 0.70: c, pc, m = "dwarf_planet", "planet", random.uniform(0.001, 0.5)
+                    elif r < 0.90: c, pc, m = "stretched_dwarf", "planet", random.uniform(0.0005, 0.1)
+                    else: c, pc, m = "minor", "asteroid", random.uniform(1e-6, 0.01)
+                else:
+                    if r < (0.08 * gas_giant_mult) and not is_young_system: c, pc, m = "gas_giant", "planet", random.uniform(300.0, 3000.0)
+                    elif r < 0.25: c, pc, m = "rocky", "planet", random.uniform(0.1, 3.0)
+                    elif r < 0.45: c, pc, m = "super_earth", "planet", random.uniform(2.0, 10.0)
+                    elif r < 0.65: c, pc, m = "mini_neptune", "planet", random.uniform(5.0, 15.0)
+                    elif r < 0.85: c, pc, m = "ice_giant", "planet", random.uniform(10.0, 50.0)
+                    else: c, pc, m = "ice_planet", "planet", random.uniform(0.1, 5.0)
 
-            f_atm = random.uniform(0.01, 0.2) if c in ["gas_giant", "brown_dwarf"] else math.pow(10, random.uniform(-6, -1))
-            orb_period_yr = math.sqrt(sma**3 / max(0.1, lm))
-            is_tidally_locked = (sma <= 0.15 and lm <= 0.60) or (sma <= 0.05)
-            
-            ecc_val = abs(random.gauss(0.25, 0.20)) if sma > 50.0 else abs(random.gauss(0, 0.03))
-            ecc_val = min(0.92, ecc_val)
-            
-            raw_planets.append({"h": h, "c": pc, "cat": c, "m": m, "sma": sma, "ecc": ecc_val, "e": is_e, "p": orb_period_yr, "lm": lm, "rot": random.uniform(10.0, 48.0), "t": lt*math.sqrt((lr*RSUN_TO_AU)/(2.0*sma)), "f_atm": f_atm, "is_rogue": False, "inc": abs(random.gauss(0, 15.0 if sma > 50.0 else 3.0)), "asc": random.uniform(0, 360), "arg": random.uniform(0, 360), "mean": random.uniform(0, 360), "axial_tilt": abs(random.gauss(23.5, 25.0)) % 180.0, "tidally_locked": is_tidally_locked, "is_young_star": is_young_system, "star_temp": lt})
+                f_atm = random.uniform(0.01, 0.2) if c in ["gas_giant", "brown_dwarf"] else math.pow(10, random.uniform(-6, -1))
+                orb_period_yr = math.sqrt(sma**3 / max(0.1, lm))
+                is_tidally_locked = (sma <= 0.15 and lm <= 0.60) or (sma <= 0.05)
+                
+                ecc_val = abs(random.gauss(0.25, 0.20)) if sma > 50.0 else abs(random.gauss(0, 0.03))
+                ecc_val = min(0.92, ecc_val)
+                
+                raw_planets.append({"h": h, "c": pc, "cat": c, "m": m, "sma": sma, "ecc": ecc_val, "e": is_e, "p": orb_period_yr, "lm": lm, "rot": random.uniform(10.0, 48.0), "t": lt*math.sqrt((lr*RSUN_TO_AU)/(2.0*sma)), "f_atm": f_atm, "is_rogue": False, "inc": abs(random.gauss(0, 15.0 if sma > 50.0 else 3.0)), "asc": random.uniform(0, 360), "arg": random.uniform(0, 360), "mean": random.uniform(0, 360), "axial_tilt": abs(random.gauss(23.5, 25.0)) % 180.0, "tidally_locked": is_tidally_locked, "is_young_star": is_young_system, "star_temp": lt})
 
         planets = sorted(raw_planets, key=lambda x: x["sma"])
+        _host_letter_index = {}
         for idx, p in enumerate(planets):
-            p["id_char"] = chr(98+idx)
+            _hi = _host_letter_index.get(p["h"], 0)
+            p["id_char"] = chr(98+_hi)
+            _host_letter_index[p["h"]] = _hi + 1
             p_short = f"{sk} {p['h']}-{p['id_char']}"
             star_parent = f"{sk} {p['h']}" if not sys_data["is_rogue"] and 'n_stars' in locals() and n_stars > 1 and p["h"] != "Barycenter" else (sb if p["h"] == "Barycenter" else f"{sk} A")
             
