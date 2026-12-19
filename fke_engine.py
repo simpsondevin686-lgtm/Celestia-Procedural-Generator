@@ -511,6 +511,39 @@ with open(stc_path, "w") as stc, open(ssc_path, "w") as ssc:
             a_crit_p_type = calculate_holman_wiegert_p_type(s0["m"], s1["m"], binary_sma_au, binary_ecc)
             
             star_bodies.extend([{"name": "A", "m": s0["m"], "lu": s0["lu"], "t": s0["t"], "r": s0["r"], "sa": s0["sa"], "a_crit": a_crit_s0}, {"name": "B", "m": s1["m"], "lu": s1["lu"], "t": s1["t"], "r": s1["r"], "sa": s1["sa"], "a_crit": a_crit_s1}])
+
+            if random.random() < (0.9 if binary_sma_au < 0.1 else (0.7 if binary_sma_au < 1.0 else 0.5)):
+                _p_n = random.randint(1, 4)
+                _p_lm = s0["m"] + s1["m"]
+                _p_lt = max(s0["t"], s1["t"])
+                _p_lr = s0["r"] + s1["r"]
+                _p_min = a_crit_p_type * 1.5
+                _p_max = min(_p_min * 50.0, 10000.0)
+                _p_sma = _p_min * random.uniform(1.0, 1.5)
+                for _p_i in range(_p_n):
+                    if _p_sma > _p_max:
+                        break
+                    _p_res = random.choice(RESONANT_RATIOS)
+                    _p_next = _p_sma * math.pow(_p_res, 2.0/3.0) * random.uniform(0.96, 1.04)
+                    if _p_next > _p_max:
+                        break
+                    _p_sma = _p_next
+                    _pr = random.random()
+                    if _p_sma > 50.0:
+                        if _pr < 0.15: _pc, _pcat, _pm = "gas_giant", "planet", random.uniform(100.0, 1500.0)
+                        elif _pr < 0.35: _pc, _pcat, _pm = "ice_giant", "planet", random.uniform(10.0, 40.0)
+                        elif _pr < 0.70: _pc, _pcat, _pm = "dwarf_planet", "planet", random.uniform(0.001, 0.5)
+                        else: _pc, _pcat, _pm = "ice_planet", "planet", random.uniform(0.1, 5.0)
+                    else:
+                        if _pr < 0.30: _pc, _pcat, _pm = "ice_giant", "planet", random.uniform(10.0, 50.0)
+                        elif _pr < 0.70: _pc, _pcat, _pm = "ice_planet", "planet", random.uniform(0.1, 5.0)
+                        else: _pc, _pcat, _pm = "rocky", "planet", random.uniform(0.1, 3.0)
+                    _p_f_atm = random.uniform(0.01, 0.2) if _pc in ["gas_giant", "brown_dwarf"] else math.pow(10, random.uniform(-6, -1))
+                    _p_orb = math.sqrt(_p_sma**3 / max(0.1, _p_lm))
+                    _p_ecc = min(0.5, abs(random.gauss(0.10, 0.08)))
+                    _p_locked = (_p_sma <= 0.15 and _p_lm <= 1.0) or (_p_sma <= 0.05)
+                    _p_young = ("O" in s0["sa"] or "B" in s0["sa"] or "O" in s1["sa"] or "B" in s1["sa"] or _p_lm > 8.0)
+                    raw_planets.append({"h": "Barycenter", "c": _pcat, "cat": _pc, "m": _pm, "sma": _p_sma, "ecc": _p_ecc, "e": False, "p": _p_orb, "lm": _p_lm, "rot": random.uniform(10.0, 48.0), "t": _p_lt * math.sqrt((_p_lr * RSUN_TO_AU) / (2.0 * _p_sma)), "f_atm": _p_f_atm, "is_rogue": False, "inc": abs(random.gauss(0, 5.0)), "asc": random.uniform(0, 360), "arg": random.uniform(0, 360), "mean": random.uniform(0, 360), "axial_tilt": abs(random.gauss(23.5, 25.0)) % 180.0, "tidally_locked": _p_locked, "is_young_star": _p_young, "star_temp": _p_lt})
         elif n_stars >= 3:
             _total_mass = sum(s["m"] for s in stars)
             _a_scale = sample_bary_sma(_total_mass)
