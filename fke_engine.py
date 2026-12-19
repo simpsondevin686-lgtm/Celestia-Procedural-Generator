@@ -515,9 +515,21 @@ with open(stc_path, "w") as stc, open(ssc_path, "w") as ssc:
             
             star_bodies.extend([{"name": "A", "m": s0["m"], "lu": s0["lu"], "t": s0["t"], "r": s0["r"], "sa": s0["sa"], "a_crit": a_crit_s0}, {"name": "B", "m": s1["m"], "lu": s1["lu"], "t": s1["t"], "r": s1["r"], "sa": s1["sa"], "a_crit": a_crit_s1}])
         elif n_stars >= 3:
-            s0 = stars[0]
-            write_stc_star(stc, f"{sk} A", f"{sp} A", "", s0["r"], 0, s0["sa"], s0["mg"], s0["t"], s0["mesh"], None, True, ra, dec, dist)
-            star_bodies.append({"name": "A", "m": s0["m"], "lu": s0["lu"], "t": s0["t"], "r": s0["r"], "sa": s0["sa"], "a_crit": 15.0})
+            _total_mass = sum(s["m"] for s in stars)
+            _a_scale = sample_bary_sma(_total_mass)
+            _binary_ecc = random.uniform(0.05, 0.4)
+            _inc = random.uniform(0, 180)
+            _asc = random.uniform(0, 360)
+            _per = math.sqrt(_a_scale**3 / _total_mass)
+            for _idx, _s in enumerate(stars):
+                _sma_i = _a_scale * (_total_mass - _s["m"]) / _total_mass
+                _mean_i = (360.0 * _idx / n_stars + random.uniform(-30, 30)) % 360
+                _arg_i = (360.0 * _idx / n_stars + 180.0 * (_idx % 2)) % 360
+                _o = {"p": _per, "sma": _sma_i, "ecc": _binary_ecc, "inc": _inc, "asc": _asc, "arg": _arg_i, "mean": _mean_i}
+                _letter = chr(65 + _idx)
+                write_stc_star(stc, f"{sk} {_letter}", f"{sp} {_letter}", sb, _s["r"], 0, _s["sa"], _s["mg"], _s["t"], _s["mesh"], _o, False, ra, dec, dist)
+                _a_crit_i = calculate_holman_wiegert_s_type(_s["m"], _total_mass - _s["m"], _a_scale, _binary_ecc)
+                star_bodies.append({"name": _letter, "m": _s["m"], "lu": _s["lu"], "t": _s["t"], "r": _s["r"], "sa": _s["sa"], "a_crit": _a_crit_i})
 
         for s_host in star_bodies:
             target_planets = random.randint(4, 16) if is_first_system else random.randint(2, 22)
