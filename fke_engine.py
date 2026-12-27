@@ -394,7 +394,7 @@ def format_ssc_string(p):
             _n_s = _P_s / (K_B * t_surf) if t_surf > 0 else 1e25
             _refractivity = max(1e-7, min(0.002, _gd * _n_s * _m_mol))
             _refraction_scale_km = max(1.0, min(2000.0, _H_km * 1.4))
-            _refract_lines = f'        Refractivity {_refractivity:.6f}\n        RefractionScaleHeight {_refraction_scale_km:.2f}\n'
+            _refract_lines = f'        Refractivity {_refractivity:.6f}\n        RefractionScaleHeight {_refraction_scale_km:.2f}\n        RayleighScaleHeight {_H_km:.2f}\n'
         out += f'    Atmosphere\n    {{\n        Height {h_km:.1f}\n        Rayleigh [ {ray[0]:.5f} {ray[1]:.5f} {ray[2]:.5f} ]\n        MieScaleHeight {mie_sh:.1f}\n        Absorption [ {absrp[0]:.5f} {absrp[1]:.5f} {absrp[2]:.5f} ]\n{_refract_lines}    }}\n'
         
     out += f'    OrbitFrame\n    {{\n        EquatorJ2000 {{ Center "{p["parent_short"]}" }}\n    }}\n'
