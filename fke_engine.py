@@ -370,29 +370,32 @@ def format_ssc_string(p):
     p["t"] = t_surf
 
     if has_atm:
-        _surf_g = G * mass_kg / (rm * rm) if rm > 0 else 9.81
-        _is_giant = p["cat"] in ["gas_giant", "hot_jupiter", "ice_giant", "mini_neptune", "brown_dwarf", "super_puff"]
-        _is_icy = p["cat"] in ["ice_planet", "ocean", "hycean"]
-        if _is_giant:
-            _mu_amu = 2.2
-            _gd = 1.47e-3
-            _P_s = 1.0e5
-        elif _is_icy:
-            _mu_amu = 18.0
-            _gd = 3.34e-4
-            _P_s = p.get("f_atm", 1e-6) * mass_kg * _surf_g / (4 * math.pi * max(rm, 1)**2)
-        else:
-            _mu_amu = 28.0
-            _gd = 2.3e-4
-            _P_s = p.get("f_atm", 1e-6) * mass_kg * _surf_g / (4 * math.pi * max(rm, 1)**2)
-        _P_s = max(0.1, min(1e7, _P_s))
-        _m_mol = _mu_amu * M_H
-        _H_m = K_B * t_surf / (_m_mol * _surf_g) if _surf_g > 0 else 8000.0
-        _H_km = _H_m / 1000.0
-        _n_s = _P_s / (K_B * t_surf) if t_surf > 0 else 1e25
-        _refractivity = max(1e-7, min(0.02, _gd * _n_s * _m_mol))
-        _refraction_scale_km = max(1.0, _H_km * 1.4)
-        out += f'    Atmosphere\n    {{\n        Height {h_km:.1f}\n        Rayleigh [ {ray[0]:.5f} {ray[1]:.5f} {ray[2]:.5f} ]\n        MieScaleHeight {mie_sh:.1f}\n        Absorption [ {absrp[0]:.5f} {absrp[1]:.5f} {absrp[2]:.5f} ]\n        Refractivity {_refractivity:.6f}\n        RefractionScaleHeight {_refraction_scale_km:.2f}\n    }}\n'
+        _refract_lines = ''
+        if p["cat"] != "moon":
+            _surf_g = G * mass_kg / (rm * rm) if rm > 0 else 9.81
+            _is_giant = p["cat"] in ["gas_giant", "hot_jupiter", "ice_giant", "mini_neptune", "brown_dwarf", "super_puff"]
+            _is_icy = p["cat"] in ["ice_planet", "ocean", "hycean"]
+            if _is_giant:
+                _mu_amu = 2.2
+                _gd = 1.47e-3
+                _P_s = 1.0e5
+            elif _is_icy:
+                _mu_amu = 18.0
+                _gd = 3.34e-4
+                _P_s = p.get("f_atm", 1e-6) * mass_kg * _surf_g / (4 * math.pi * max(rm, 1)**2)
+            else:
+                _mu_amu = 28.0
+                _gd = 2.3e-4
+                _P_s = p.get("f_atm", 1e-6) * mass_kg * _surf_g / (4 * math.pi * max(rm, 1)**2)
+            _P_s = max(0.1, min(1e6, _P_s))
+            _m_mol = _mu_amu * M_H
+            _H_m = K_B * t_surf / (_m_mol * _surf_g) if _surf_g > 0 else 8000.0
+            _H_km = _H_m / 1000.0
+            _n_s = _P_s / (K_B * t_surf) if t_surf > 0 else 1e25
+            _refractivity = max(1e-7, min(0.002, _gd * _n_s * _m_mol))
+            _refraction_scale_km = max(1.0, min(2000.0, _H_km * 1.4))
+            _refract_lines = f'        Refractivity {_refractivity:.6f}\n        RefractionScaleHeight {_refraction_scale_km:.2f}\n'
+        out += f'    Atmosphere\n    {{\n        Height {h_km:.1f}\n        Rayleigh [ {ray[0]:.5f} {ray[1]:.5f} {ray[2]:.5f} ]\n        MieScaleHeight {mie_sh:.1f}\n        Absorption [ {absrp[0]:.5f} {absrp[1]:.5f} {absrp[2]:.5f} ]\n{_refract_lines}    }}\n'
         
     out += f'    OrbitFrame\n    {{\n        EquatorJ2000 {{ Center "{p["parent_short"]}" }}\n    }}\n'
     out += f'    EllipticalOrbit\n    {{\n        Period {p["p"]:.6f}\n        SemiMajorAxis {p["sma"]:.6f}\n        Eccentricity {p["ecc"]:.4f}\n        Inclination {p["inc"]:.4f}\n        AscendingNode {p["asc"]:.4f}\n        ArgOfPericenter {p["arg"]:.4f}\n        MeanAnomaly {p["mean"]:.4f}\n    }}\n'
