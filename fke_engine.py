@@ -222,7 +222,7 @@ def calculate_jeans_atmosphere(mass_kg, radius_m, temp_k, f_atm_initial, sma_au=
     else:
         vis_height_km = max(80.0, min(350.0, (H * math.log(max(1.1, P_ratio * 5.0))) / 1000.0))
         scat_scale = 0.0035 * min(3.0, math.log10(P_ratio))
-        ray = [scat_scale * random.uniform(1.0, 1.5), scat_scale * random.uniform(1.0, 1.4), scat_scale * random.uniform(0.8, 1.2)]
+        ray = [scat_scale * random.uniform(0.4, 0.7), scat_scale * random.uniform(1.0, 1.6), scat_scale * random.uniform(2.2, 3.5)]
         absrp = [scat_scale * 0.4, scat_scale * 0.25, scat_scale * 0.1]
         mie_sh = vis_height_km * 0.3
 
@@ -371,6 +371,10 @@ def format_ssc_string(p):
 
     if has_atm:
         _refract_lines = ''
+        _mie_coeff = 0.0
+        _mie_hg = 0.76
+        _mie_sh_km = 0.0
+        _cloud_lines = ''
         if p["cat"] != "moon":
             _surf_g = G * mass_kg / (rm * rm) if rm > 0 else 9.81
             _is_giant = p["cat"] in ["gas_giant", "hot_jupiter", "ice_giant", "mini_neptune", "brown_dwarf", "super_puff"]
@@ -395,7 +399,14 @@ def format_ssc_string(p):
             _refractivity = max(1e-7, min(0.002, _gd * _n_s * _m_mol))
             _refraction_scale_km = max(1.0, min(2000.0, _H_km * 1.4))
             _refract_lines = f'        Refractivity {_refractivity:.6f}\n        RefractionScaleHeight {_refraction_scale_km:.2f}\n        RayleighScaleHeight {_H_km:.2f}\n'
-        out += f'    Atmosphere\n    {{\n        Height {h_km:.1f}\n        Rayleigh [ {ray[0]:.5f} {ray[1]:.5f} {ray[2]:.5f} ]\n        MieScaleHeight {mie_sh:.1f}\n        Absorption [ {absrp[0]:.5f} {absrp[1]:.5f} {absrp[2]:.5f} ]\n{_refract_lines}    }}\n'
+            _mie_coeff = max(0.003, min(0.025, 0.01 * math.sqrt(max(0.2, _P_s / 101325.0))))
+            _mie_hg = random.uniform(0.7, 0.82)
+            _mie_sh_km = _H_km * 0.14
+            if maps.get('cloud'):
+                _cloud_tex = random.choice(list(maps['cloud'].values()))
+                _cloud_height = max(1.0, min(30.0, _H_km * 0.8))
+                _cloud_lines = f'        CloudHeight {_cloud_height:.1f}\n        CloudMap "{_cloud_tex}"\n        CloudShadowDepth 1.0\n'
+        out += f'    Atmosphere\n    {{\n        Height {h_km:.1f}\n        Rayleigh [ {ray[0]:.5f} {ray[1]:.5f} {ray[2]:.5f} ]\n        Mie {_mie_coeff:.5f}\n        MieHGAnisotropy {_mie_hg:.2f}\n        MieScaleHeight {_mie_sh_km:.2f}\n        Absorption [ {absrp[0]:.5f} {absrp[1]:.5f} {absrp[2]:.5f} ]\n{_refract_lines}{_cloud_lines}    }}\n'
         
     out += f'    OrbitFrame\n    {{\n        EquatorJ2000 {{ Center "{p["parent_short"]}" }}\n    }}\n'
     out += f'    EllipticalOrbit\n    {{\n        Period {p["p"]:.6f}\n        SemiMajorAxis {p["sma"]:.6f}\n        Eccentricity {p["ecc"]:.4f}\n        Inclination {p["inc"]:.4f}\n        AscendingNode {p["asc"]:.4f}\n        ArgOfPericenter {p["arg"]:.4f}\n        MeanAnomaly {p["mean"]:.4f}\n    }}\n'
