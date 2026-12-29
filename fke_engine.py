@@ -398,6 +398,10 @@ def format_ssc_string(p):
             _n_s = _P_s / (K_B * t_surf) if t_surf > 0 else 1e25
             _refractivity = max(1e-7, min(0.002, _gd * _n_s * _m_mol))
             _refraction_scale_km = max(1.0, min(2000.0, _H_km * 1.4))
+            _rad_km = rm / 1000.0
+            _duct_denom = (_rad_km / _refraction_scale_km - 1.0) if _refraction_scale_km > 0 else 0.0
+            if _duct_denom > 0 and _refractivity * _duct_denom >= 0.85:
+                _refractivity = max(1e-7, 0.85 / _duct_denom)
             _refract_lines = f'        Refractivity {_refractivity:.6f}\n        RefractionScaleHeight {_refraction_scale_km:.2f}\n        RayleighScaleHeight {_H_km:.2f}\n'
             _mie_coeff = max(0.003, min(0.025, 0.01 * math.sqrt(max(0.2, _P_s / 101325.0))))
             _mie_hg = random.uniform(0.7, 0.82)
